@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shorts Autoplay</title>
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    #player {
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 9/16;
+      background: #111;
+    }
+
+    /* Logo oben rechts */
+    .logo {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: #ff2d55;
+      color: white;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 15px rgba(255, 45, 85, 0.4);
+      z-index: 100;
+      user-select: none;
+      transform: rotate(3deg);
+    }
+
+    /* Zufall-Button rechts */
+    .random-btn {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #222;
+      color: white;
+      border: 2px solid #444;
+      padding: 14px 18px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 100;
+      transition: 0.2s;
+    }
+
+    .random-btn:hover {
+      background: #ff2d55;
+      border-color: #ff2d55;
+      transform: translateY(-50%) scale(1.05);
+    }
+
+    .info {
+      position: fixed;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: #aaa;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Logo -->
+  <div class="logo">RAGEBAIT</div>
+
+  <!-- Zufall Button -->
+  <button class="random-btn" onclick="playRandom()">🎲 Zufall</button>
+
+  <div id="player"></div>
+  <div class="info" id="info">Shorts Autoplay</div>
+
+  <script>
+    const shorts = [
+      "_pVxcbkNNT0",
+      "-Pv4b7NKTjo",
+      "BQCaN5pVAh0",
+      "VTt2fBofyhc",
+      "8IJo0jfAcgg",
+      "P4kYLjI488s",
+      "n5ONC9WQF0U",
+      "qj8gezTbd10",
+      "QcsGH-nsmSg",
+      "kW1wW--magY",
+      "Dqi6X4vrBnA",
+      "zXhxxadEkdU"
+    ];
+
+    let currentIndex = parseInt(localStorage.getItem("shortsIndex")) || 0;
+    if (currentIndex >= shorts.length) currentIndex = 0;
+
+    let player;
+
+    const tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('player', {
+        height: '100%',
+        width: '100%',
+        videoId: shorts[currentIndex],
+        playerVars: {
+          autoplay: 1,
+          controls: 1,
+          modestbranding: 1,
+          rel: 0,
+          playsinline: 1,
+          fs: 0
+        },
+        events: {
+          'onStateChange': onPlayerStateChange,
+          'onReady': () => {
+            player.playVideo();
+            updateInfo();
+          }
+        }
+      });
+    }
+
+    function onPlayerStateChange(event) {
+      if (event.data === YT.PlayerState.ENDED) {
+        currentIndex = (currentIndex + 1) % shorts.length;
+        localStorage.setItem("shortsIndex", currentIndex);
+        player.loadVideoById(shorts[currentIndex]);
+        updateInfo();
+      }
+    }
+
+    function playRandom() {
+      let randomIndex;
+      do {
+        randomIndex = Math.floor(Math.random() * shorts.length);
+      } while (randomIndex === currentIndex && shorts.length > 1);
+
+      currentIndex = randomIndex;
+      localStorage.setItem("shortsIndex", currentIndex);
+      player.loadVideoById(shorts[currentIndex]);
+      updateInfo();
+    }
+
+    function updateInfo() {
+      document.getElementById("info").textContent = 
+        `Video ${currentIndex + 1} von ${shorts.length}`;
+    }
+  </script>
+</body>
+</html>
